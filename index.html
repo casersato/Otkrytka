@@ -3,24 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Открытка для тебя</title>
+<title>Тебя ждёт сюрприз</title>
 <style id="css">
-@import url('https://fonts.googleapis.com/css2?family=Lobster&family=Manrope:wght@400;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bitter:wght@700&family=Manrope:wght@400;700&display=swap');
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#4b1d6b,#160b2e 70%);color:#fff6e8;font:16px/1.6 Manrope,sans-serif;text-align:center;overflow-x:hidden}
-#app{max-width:420px;margin:auto;padding:28px 18px}
-h1,h2{font-family:Lobster,cursive;font-weight:400;line-height:1.2;color:#ffd36b;margin:12px 0}
-input,select,textarea,button{width:100%;font:inherit;padding:13px;margin:6px 0;border-radius:12px;border:1px solid #8b5fb0;background:#2a1548;color:#fff6e8}
-button{background:#ffd36b;color:#2a1548;border:0;font-weight:700;cursor:pointer}
-.env{width:100%;height:440px;border-radius:22px;background:linear-gradient(150deg,#ff5d73,#c2185b);box-shadow:0 24px 60px #0008;display:flex;flex-direction:column;justify-content:center;align-items:center;cursor:pointer;color:#fff}
-.env b{font-size:84px}
-.card{animation:open .8s ease}
-.card img{width:100%;border-radius:200px 200px 18px 18px;border:5px solid #ffd36b}
-.card p{white-space:pre-wrap}
-@keyframes open{from{opacity:0;transform:rotateY(90deg) scale(.8)}}
-.c{position:fixed;top:-12px;width:9px;height:14px;animation:fall 4s linear forwards;pointer-events:none}
+body{margin:0;min-height:100vh;background:linear-gradient(#fdf0f4,#ece0f8) fixed;color:#3b1650;font:16px/1.6 Manrope,sans-serif;text-align:center;overflow-x:hidden}
+#app{max-width:420px;margin:auto;padding:24px 18px 60px}
+h1,h2{font-family:Bitter,serif;line-height:1.25;margin:28px 0 10px}
+h1{color:#c2186a}
+input,select,textarea,button{width:100%;font:inherit;padding:13px;margin:6px 0;border-radius:14px;border:1px solid #d5b8e2;background:#fff;color:#3b1650}
+button{background:linear-gradient(90deg,#ff7aa8,#ffc46b);border:0;font-weight:700}
+.pol{background:#fff;padding:12px 12px 34px;transform:rotate(-2deg);box-shadow:0 12px 30px #6b2a7a33}
+.pol img{width:100%;display:block}
+.cake{font-size:100px;line-height:1.1}
+.fl{font-size:34px;letter-spacing:14px;height:46px;transition:.6s}
+.off .fl{opacity:0;transform:translateY(-20px)}
+.w{background:#fff;border-radius:14px;padding:12px;margin:8px 0;text-align:left;animation:up .6s both}
+.letter{background:#fff;border-radius:6px;padding:22px;white-space:pre-wrap;text-align:left}
+@keyframes up{from{opacity:0;transform:translateY(16px)}}
+.c{position:fixed;top:-12px;width:9px;height:14px;animation:fall 4s linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-#qr canvas{max-width:100%}
+canvas{max-width:100%}
+a{color:#c2186a;font-weight:700}
 </style>
 </head>
 <body>
@@ -28,52 +32,66 @@ button{background:#ffd36b;color:#2a1548;border:0;font-weight:700;cursor:pointer}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script id="data" type="application/json">null</script>
 <script id="js">
-const app=document.getElementById('app'),ready=JSON.parse(document.getElementById('data').textContent);
-const texts={'С днём рождения!':'Желаю крепкого здоровья, счастья и удачи. Пусть всё задуманное сбывается!','С Новым годом!':'Пусть новый год принесёт здоровье, радость и достаток в твой дом!'};
+const app=document.getElementById('app'),$=i=>document.getElementById(i),ready=JSON.parse($('data').textContent);
+const BASE='https://casersato.github.io/Otkrytka/';
+const T={'С днём рождения!':'Желаю здоровья, счастья и удачи. Пусть всё задуманное сбывается!','С Новым годом!':'Пусть новый год принесёт здоровье, радость и достаток в твой дом!'};
 let photo='';
+const el=(tag,cls,text,box=app)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;box.append(e);return e};
+function confetti(){for(let i=0;i<70;i++){const c=el('i','c','',document.body);c.style.cssText='left:'+Math.random()*100+'vw;animation-delay:'+Math.random()*2+'s;background:'+['#ff5d8f','#ffc46b','#a56bff','#4cc9a0'][i%4];setTimeout(()=>c.remove(),7000)}}
 function card(d){
- app.innerHTML='<div class="env" tabindex="0"><b>🎁</b><h2 style="color:#fff">Тебе открытка</h2>Нажми, чтобы открыть</div>';
- const e=app.firstChild;
- e.onclick=e.onkeydown=()=>{
-  app.innerHTML='<div class="card"><img alt="фото"><h1></h1><h2></h2><p></p></div>';
-  app.querySelector('img').src=d.photo;
-  app.querySelector('h1').textContent=d.title;
-  app.querySelector('h2').textContent=d.name;
-  app.querySelector('p').textContent=d.text;
-  for(let i=0;i<70;i++){const c=document.createElement('i');c.className='c';c.style.cssText='left:'+Math.random()*100+'vw;animation-delay:'+Math.random()*2+'s;background:'+['#ffd36b','#ff5d73','#6be3ff','#fff'][i%4];document.body.append(c);setTimeout(()=>c.remove(),7000)}
+ app.innerHTML='';
+ el('h1','',d.name+',');el('h2','','тебя ждёт сюрприз');
+ el('div','cake','🎁');
+ el('button','','Открыть').onclick=()=>{
+  app.innerHTML='';confetti();
+  el('h1','',d.title);
+  el('img','','',el('div','pol','')).src=d.photo;
+  el('p','',d.text);
+  const ny=d.title.includes('Новым');
+  el('h2','','Загадай желание');
+  const cake=el('div','','');
+  el('div','fl',ny?'✨✨✨':'🔥🔥🔥',cake);el('div','cake',ny?'🎄':'🎂',cake);
+  if(d.age&&!ny)el('h2','',d.age,cake);
+  const b=el('button','',ny?'Загадать':'Задуть свечи');
+  b.onclick=()=>{
+   cake.className='off';b.remove();confetti();
+   if(d.list.length){el('h2','','Что мне в тебе нравится');d.list.forEach((s,i)=>el('div','w','💗 '+s).style.animationDelay=i*.4+'s')}
+   if(d.letter){el('h2','','Письмо для тебя');el('div','letter',d.letter)}
+  };
  };
 }
-function builder(){
- app.innerHTML=`<h1>Собери открытку</h1>
- <select id="t">${Object.keys(texts).map(k=>'<option>'+k+'</option>').join('')}</select>
- <input id="n" placeholder="Имя получателя">
- <textarea id="x" rows="4"></textarea>
- <label>Фото<input id="f" type="file" accept="image/*"></label>
- <button id="see">Посмотреть</button><button id="save">Скачать готовый сайт</button>
- <h2>QR-код</h2><p>Вставь ссылку на выложенный сайт</p>
- <input id="u" placeholder="https://логин.github.io/otkrytka/">
- <button id="mk">Сделать QR</button><div id="qr"></div>`;
- const $=id=>document.getElementById(id);
- $('x').value=texts[$('t').value];
- $('t').onchange=()=>$('x').value=texts[$('t').value];
- $('f').onchange=()=>{const file=$('f').files[0];if(!file)return;const im=new Image();
-  im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.82)};
-  im.onerror=()=>alert('Фото не открылось, выбери JPG или PNG');
-  im.src=URL.createObjectURL(file)};
- const get=()=>photo?{title:$('t').value,name:$('n').value,text:$('x').value,photo}:alert('Сначала выбери фото');
- $('see').onclick=()=>{const d=get();if(!d)return;card(d);const b=document.createElement('button');b.textContent='Назад';b.style.cssText='position:fixed;left:0;bottom:0;z-index:2';document.body.append(b);
-  const form={t:d.title,n:d.name,x:d.text};b.onclick=()=>{b.remove();builder();for(const k in form)document.getElementById(k).value=form[k]}};
- $('save').onclick=()=>{const d=get();if(!d)return;const end='</scr'+'ipt>';
-  const html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Открытка для тебя</title><style id="css">'+$css+'</style></head><body><div id="app"></div><script id="data" type="application/json">'+JSON.stringify(d).replace(/</g,'\\u003c')+end+'<script id="js">'+$js+end+'</body></html>';
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download='index.html';a.click()};
- $('mk').onclick=()=>{const u=$('u').value.trim();if(!/^https:\/\//.test(u))return alert('Нужна ссылка, начинается с https://');
-  if(!window.QRCode)return alert('Нет интернета, QR не загрузился');
-  $('qr').innerHTML='';const tmp=document.createElement('div');new QRCode(tmp,{text:u,width:900,height:900,correctLevel:QRCode.CorrectLevel.M});
-  const c=document.createElement('canvas');c.width=1000;c.height=1150;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1000,1150);
-  g.drawImage(tmp.querySelector('canvas'),50,50);g.fillStyle='#2a1548';g.font='bold 54px sans-serif';g.textAlign='center';g.fillText('Наведи камеру 🎁',500,1060);
-  const a=document.createElement('a');a.href=c.toDataURL();a.download='qr.png';a.textContent='Скачать QR для печати';a.style.color='#ffd36b';$('qr').append(c,a)};
+function qrCard(d,url){
+ const t=document.createElement('div');new QRCode(t,{text:url,width:500,height:500});
+ const c=el('canvas','','',$('qr'));c.width=1050;c.height=600;const g=c.getContext('2d');
+ g.fillStyle='#f6ecfb';g.fillRect(0,0,1050,600);g.fillStyle='#fff';g.fillRect(490,40,520,520);g.drawImage(t.querySelector('canvas'),500,50);
+ g.fillStyle='#c2186a';g.font='bold 62px serif';g.fillText(d+',',50,220,420);
+ g.fillStyle='#3b1650';g.font='bold 42px sans-serif';g.fillText('тебя ждёт',50,300);g.fillText('сюрприз',50,355);g.font='32px sans-serif';g.fillText('Отсканируй ❤',50,440);
+ const a=el('a','','Скачать QR-карточку для печати',$('qr'));a.href=c.toDataURL();a.download='qr.png';
 }
-const $css=document.getElementById('css').textContent,$js=document.getElementById('js').textContent;
+function builder(){
+ app.innerHTML=`<h1>Новый заказ</h1>
+ <select id="t">${Object.keys(T).map(k=>'<option>'+k+'</option>').join('')}</select>
+ <input id="n" placeholder="Имя получателя">
+ <input id="s" placeholder="Имя файла латиницей: aigerim">
+ <input id="g" type="number" placeholder="Возраст (можно пусто)">
+ <textarea id="x" rows="3"></textarea>
+ <textarea id="l" rows="4" placeholder="Что нравится: каждая фраза с новой строки"></textarea>
+ <textarea id="m" rows="4" placeholder="Письмо"></textarea>
+ <label>Фото<input id="f" type="file" accept="image/*"></label>
+ <button id="save">1. Скачать страницу</button><button id="mk">2. Сделать QR-карточку</button><p id="info"></p><div id="qr"></div>`;
+ $('x').value=T[$('t').value];$('t').onchange=()=>$('x').value=T[$('t').value];
+ $('f').onchange=()=>{const file=$('f').files[0];if(!file)return;photo='';const im=new Image();
+  im.onload=()=>{const k=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.82)};
+  im.onerror=()=>alert('Выбери JPG или PNG');im.src=URL.createObjectURL(file)};
+ const slug=()=>{const s=$('s').value.trim().toLowerCase();if(/^[a-z0-9-]+$/.test(s)&&s!=='index')return s;alert('Имя файла: латиница и цифры, например aigerim')};
+ $('save').onclick=()=>{const s=slug();if(!s)return;if(!photo||!$('n').value.trim())return alert('Нужны имя и фото');
+  const d={title:$('t').value,name:$('n').value.trim(),age:$('g').value,text:$('x').value,list:$('l').value.split('\n').filter(v=>v.trim()),letter:$('m').value.trim(),photo},end='</scr'+'ipt>';
+  const html='<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Тебя ждёт сюрприз</title><style>'+css+'</style></head><body><div id="app"></div><script id="data" type="application/json">'+JSON.stringify(d).replace(/</g,'\\u003c')+end+'<script id="js">'+js+end+'</body></html>';
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([html],{type:'text/html'}));a.download=s+'.html';a.click();
+  $('info').textContent='Залей '+s+'.html на GitHub. Ссылка будет: '+BASE+s+'.html'};
+ $('mk').onclick=()=>{const s=slug();if(!s)return;if(!window.QRCode)return alert('Нет интернета');$('qr').innerHTML='';qrCard($('n').value.trim(),BASE+s+'.html')};
+}
+const css=$('css').textContent,js=$('js').textContent;
 ready?card(ready):builder();
 </script>
 </body>
